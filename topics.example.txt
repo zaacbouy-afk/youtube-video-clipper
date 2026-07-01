@@ -1,0 +1,5 @@
+# One YouTube search query per line. scout.py picks one at random each run
+# when it needs to refill queue.txt and no --query was given.
+# Copy this file to topics.txt and replace these with queries for your niche.
+example search topic one
+example search topic two

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+downloads/
+transcripts/
+output/
+picks.json
+.claude/
+logs/
+.claude_token
+topics.txt

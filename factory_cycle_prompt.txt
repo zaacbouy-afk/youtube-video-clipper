@@ -1,0 +1,12 @@
+Run exactly ONE cycle of the FACTORY.md routine in this repository (the current working directory), then stop (do not loop, schedule, or wait - this prompt is re-run automatically on its own OS-level schedule, independent of this process).
+
+1. Stop conditions FIRST: if a file named STOP exists in this folder, append "STOPPED (kill switch)" to STATUS.md and do nothing else this run (don't ingest/render). If near your AI CLI/subscription's usage or rate limit, append "PAUSED (usage cap, will resume when window resets)" to STATUS.md and stop.
+2. Refill: if queue.txt has fewer than 4 links, run python scout.py to add more.
+3. Ingest the first url in queue.txt: .venv\Scripts\python.exe ingest.py <url> (downloads + transcribes, skips work already done, prints the id).
+4. Vet + pick per FACTORY.md's judgment rules: read transcripts/<id>.json, skip music/no-speech or low-value already-captioned reposts with nothing original (log why, remove from queue.txt, do NOT add to done.txt). Otherwise pick the 3-6 best standalone clips (self-contained, hook in first 1-2s, real payoff, never padded). Run framestats.py on each candidate window and eyeball frames per FACTORY.md's rules for flagged windows (dark-set/dark-graded sources are commonly false positives per STATUS.md precedent - verify by eyeballing frames, not just the numeric flag).
+5. Mode per source: raw/uncaptioned -> fit=crop captions=on. Already-captioned/repost landscape -> fit=box captions=on (box is a boxy 4:3 crop with plain black letterbox bars - this replaced the older fit=blur blurred-fill look as the default fallback; blur still exists in clip.py if ever needed but box is now default).
+6. Render: write picks.json (list of {start,end,slug,fit,captions}) and run .venv\Scripts\python.exe make_clips.py <id> picks.json.
+7. Log + advance: remove the url from queue.txt, append <id> to done.txt, append one line to STATUS.md: `- <id> "<title>" - N clips, <fit>/<captions> - <note>` following the exact style of existing STATUS.md log entries.
+8. If the queue is empty and scout.py can't refill it, note that in STATUS.md and stop (nothing to do until next run).
+
+This is unattended - do not ask clarifying questions; make the judgment calls exactly as FACTORY.md describes (dark-set false positives, watermark/repost handling, text-card/b-roll violations, skip criteria, etc), and stay consistent with any precedent already recorded in STATUS.md's log. Always use .venv\Scripts\python.exe for python invocations.
