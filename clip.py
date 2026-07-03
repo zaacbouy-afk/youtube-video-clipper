@@ -87,16 +87,15 @@ def main():
     ap.add_argument("--start", type=float, required=True)
     ap.add_argument("--end", type=float, required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--transcript", default=None)
-    ap.add_argument("--fit", choices=["crop", "blur", "box"], default="crop",
-                    help="crop=zoom+fill (raw sources); blur=blurred-fill (keeps a pre-captioned landscape frame intact); "
+    ap.add_argument("--fit", choices=["crop", "box"], default="crop",
+                    help="crop=zoom+fill (raw sources); "
                          "box=crop to a boxy 4:3 (zoomed in a bit vs raw 16:9) then letterbox with plain black bars top/bottom")
     ap.add_argument("--captions", choices=["on", "off"], default="on",
                     help="off for sources that already have burned-in captions")
     args = ap.parse_args()
 
     video = Path(args.video)
-    tpath = Path(args.transcript) if args.transcript else Path("transcripts") / (video.stem + ".json")
+    tpath = Path("transcripts") / (video.stem + ".json")
     words_all = json.loads(tpath.read_text(encoding="utf-8"))["words"]
 
     words = [w for w in words_all if w["start"] >= args.start - 0.05 and w["end"] <= args.end + 0.05]
@@ -108,12 +107,7 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    if args.fit == "blur":
-        vf = ("[0:v]split=2[bg][fg];"
-              "[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20[bgb];"
-              "[fg]scale=1080:-1[fgs];"
-              "[bgb][fgs]overlay=(W-w)/2:(H-h)/2")
-    elif args.fit == "box":
+    if args.fit == "box":
         vf = "crop=ih*4/3:ih,scale=1080:-2,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black"
     else:
         vf = "scale=-2:1920,crop=1080:1920"

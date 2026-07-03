@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render all picks for one video. Picks is a JSON list of objects:
   {"start": 474.94, "end": 500.16, "slug": "cover_charge",
-   "fit": "crop"|"blur" (default crop), "captions": "on"|"off" (default on)}
+   "fit": "crop"|"box" (default crop), "captions": "on"|"off" (default on)}
 
 Usage: python make_clips.py <id> picks.json
 Renders output/<id>/clip_01_<slug>.mp4 ... by calling clip.py per pick.
